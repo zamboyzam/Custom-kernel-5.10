@@ -1,0 +1,35 @@
+name: Build POCO F4 GT Kernel - SUSFS + ZeroMount + Stability Extras (KernelSU Next)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-kernel:
+    name: Build Kernel
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Build Android Kernel
+        uses: dabao1955/kernel_build_action@v1
+        with:
+          kernel-url: https://github.com/zamboyza/Custom-kernel-5.10
+          kernel-branch: main                     # ← Change if your branch is different
+          config: ingres_defconfig
+          arch: arm64
+          android-version: 12
+          aosp-clang: true
+          aosp-gcc: true
+          anykernel3: true
+          release: true
+          ccache: true
+          ksu: true
+          ksu-version: main                       # This builds KernelSU-Next
+          # SUSFS + ZeroMount (as requested)
+          extra-patches: |
+            https://github.com/Enginex0/Super-Builders/raw/main/android12-5.10/KernelSU-Next/patches/50_add_susfs_in_gki-android12-5.10.patch
+            https://github.com/Enginex0/Super-Builders/raw/main/android12-5.10/KernelSU-Next/patches/51_enhanced_susfs-android12-5.10.patch
+            https://github.com/Enginex0/Super-Builders/raw/main/android12-5.10/KernelSU-Next/patches/60_zeromount-android12-5.10.patch
+          extra-make-args: '["LOCALVERSION=-SUSFS-ZM-Stable-v1"]'
+          access-token: ${{ secrets.GITHUB_TOKEN }}
